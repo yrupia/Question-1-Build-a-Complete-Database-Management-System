@@ -1,0 +1,102 @@
+-- 1️⃣ Create Database
+CREATE DATABASE IF NOT EXISTS ECommerceDB;
+
+-- 2️⃣ Use the Database
+USE ECommerceDB;
+
+-- 3️⃣ Create Tables
+
+-- Customers Table
+CREATE TABLE IF NOT EXISTS Customers (
+    CustomerID INT AUTO_INCREMENT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    PhoneNumber VARCHAR(20),
+    JoinDate DATE NOT NULL
+);
+
+-- Products Table
+CREATE TABLE IF NOT EXISTS Products (
+    ProductID INT AUTO_INCREMENT PRIMARY KEY,
+    ProductName VARCHAR(100) NOT NULL,
+    Description TEXT,
+    Price DECIMAL(10,2) NOT NULL,
+    StockQuantity INT NOT NULL
+);
+
+-- Orders Table
+CREATE TABLE IF NOT EXISTS Orders (
+    OrderID INT AUTO_INCREMENT PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    OrderDate DATE NOT NULL,
+    Status ENUM('Pending','Shipped','Delivered','Cancelled') DEFAULT 'Pending',
+    FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
+);
+
+-- OrderDetails Table (Many-to-Many: Orders & Products)
+CREATE TABLE IF NOT EXISTS OrderDetails (
+    OrderDetailID INT AUTO_INCREMENT PRIMARY KEY,
+    OrderID INT NOT NULL,
+    ProductID INT NOT NULL,
+    Quantity INT NOT NULL,
+    Price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+);
+
+-- Categories Table
+CREATE TABLE IF NOT EXISTS Categories (
+    CategoryID INT AUTO_INCREMENT PRIMARY KEY,
+    CategoryName VARCHAR(50) UNIQUE NOT NULL,
+    Description TEXT
+);
+
+-- ProductCategories Table (Many-to-Many: Products & Categories)
+CREATE TABLE IF NOT EXISTS ProductCategories (
+    ProductCategoryID INT AUTO_INCREMENT PRIMARY KEY,
+    ProductID INT NOT NULL,
+    CategoryID INT NOT NULL,
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
+    FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID)
+);
+
+-- 4️⃣ Insert Sample Data
+
+-- Customers
+INSERT INTO Customers (FirstName, LastName, Email, PhoneNumber, JoinDate)
+VALUES 
+('Yohana', 'Rupia', 'yohana@example.com', '0755928265', '2025-09-05'),
+('Asha', 'Mushi', 'asha@example.com', '0755123456', '2025-09-01');
+
+-- Products
+INSERT INTO Products (ProductName, Description, Price, StockQuantity)
+VALUES
+('Laptop', 'High performance laptop', 1200.00, 10),
+('Smartphone', 'Latest model smartphone', 800.00, 20);
+
+-- Orders
+INSERT INTO Orders (CustomerID, OrderDate, Status)
+VALUES
+(1, '2025-09-05', 'Pending'),
+(2, '2025-09-01', 'Shipped');
+
+-- OrderDetails
+INSERT INTO OrderDetails (OrderID, ProductID, Quantity, Price)
+VALUES
+(1, 1, 1, 1200.00),
+(1, 2, 2, 1600.00),
+(2, 2, 1, 800.00);
+
+-- Categories
+INSERT INTO Categories (CategoryName, Description)
+VALUES
+('Electronics', 'Electronic gadgets and devices'),
+('Computers', 'Laptops and desktop computers');
+
+-- ProductCategories
+INSERT INTO ProductCategories (ProductID, CategoryID)
+VALUES
+(1, 1),
+(1, 2),
+(2, 1);
